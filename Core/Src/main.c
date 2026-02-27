@@ -94,7 +94,28 @@ int main(void)
   MX_I2C1_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  // Setup debug log buffer
+  char logBuf[255];
+  uint8_t logLen = 0;
+  HAL_StatusTypeDef i2cRet;
+  uint8_t msg[] = "Debug UART initialized\n";
+  uint8_t i;
+  for (i=0; i<25; i++){
+	  logBuf[i] = msg[i];
+	  logLen++;
+  }
+  logLen = 23;
+  HAL_UART_Transmit(&huart2, (uint8_t*)logBuf, logLen, 10000);
+  // Check that i2c is ready
+  i2cRet = HAL_I2C_IsDeviceReady(&hi2c1, 0x36<<1, 5, 1000);
+  uint8_t ret = i2cRet;
+  char testChar = (char)(((i2cRet>>4) & 0x0F) + 48);
+  logBuf[0] = (char)(((i2cRet>>4) & 0x0F) + 48); // high nibble
+  logBuf[1] = (char)((i2cRet & 0x0F) + 48);// low nibble
+  logBuf[2] = '\r';
+  logBuf[3] = '\n';
+  logLen = 3;
+  HAL_UART_Transmit(&huart2, (uint8_t*)logBuf, logLen, 10000);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -219,7 +240,7 @@ static void MX_USART2_UART_Init(void)
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
-  huart2.Init.BaudRate = 38400;
+  huart2.Init.BaudRate = 115200;
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
   huart2.Init.StopBits = UART_STOPBITS_1;
   huart2.Init.Parity = UART_PARITY_NONE;
